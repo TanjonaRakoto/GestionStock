@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - {{ session['nom_entreprise'] }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        :root {
+            --neon-blue: #00d2ff;
+            --neon-purple: #9d50bb;
+            --neon-green: #2ecc71;
+            --neon-red: #ef4444;
+            --deep-space: #050b18;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #0a192f, var(--deep-space));
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .header-futuristic {
+            padding: 30px 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 40px;
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, var(--neon-blue), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Cartes de Statistiques (Glassmorphism) */
+        .stat-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 25px;
+            height: 100%;
+            transition: 0.3s;
+        }
+
+        .stat-panel:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.1);
+        }
+
+        .label-futuristic {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .value-futuristic {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            position: relative;
+            margin-top: 20px;
+            height: 300px;
+        }
+
+        .back-cyber {
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            background: transparent;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            padding: 8px 20px;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .back-cyber:hover {
+            background: var(--neon-blue);
+            color: var(--deep-space);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header-futuristic">
+        <div class="container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <h1 class="h4 mb-0 brand-title">ANALYTICS_CORE</h1>
+            </div>
+            <a href="/accueil" class="back-cyber">
+                <i class="bi bi-chevron-left me-2"></i>RETURN_TO_BASE
+            </a>
+        </div>
+    </header>
+
+    <div class="container pb-5">
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="stat-panel">
+                    <div class="label-futuristic">Total_Asset_Value</div>
+                    <div class="value-futuristic text-white">{{ "{:,.0f}".format(valeur_totale) }} <span style="font-size: 1rem;">Ar</span></div>
+                    <div class="mt-2 small text-muted">Valeur de l'infrastructure réseau</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-panel" style="border-left: 4px solid var(--neon-red);">
+                    <div class="label-futuristic text-danger">Critical_Alerts</div>
+                    <div class="value-futuristic text-danger">{{ nb_alertes }}</div>
+                    <div class="mt-2 small text-muted text-uppercase">Equipements sous le seuil critique</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-panel" style="border-left: 4px solid var(--neon-green);">
+                    <div class="label-futuristic text-success">Total_Flow_Activity</div>
+                    <div class="value-futuristic text-success">{{ stats_flux['entree'] + stats_flux['sortie'] }}</div>
+                    <div class="mt-2 small text-muted text-uppercase">Mouvements validés ce cycle</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="stat-panel">
+                    <div class="label-futuristic">Inventory_Distribution (Top 5)</div>
+                    <div class="chart-container">
+                        <canvas id="topProductsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="stat-panel">
+                    <div class="label-futuristic">Flow_Ratio</div>
+                    <div class="chart-container">
+                        <canvas id="flowChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration globale de Chart.js pour le thème sombre
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.font.family = "'Inter', sans-serif";
+
+        // Graphique Barres (Top Produits)
+        new Chart(document.getElementById('topProductsChart'), {
+            type: 'bar',
+            data: {
+                labels: {{ labels_top | tojson }},
+                datasets: [{
+                    label: 'Unités en stock',
+                    data: {{ values_top | tojson }},
+                    backgroundColor: 'rgba(0, 210, 255, 0.4)',
+                    borderColor: '#00d2ff',
+                    borderWidth: 1,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false } },
+                    x: { grid: { display: false } }
+                }
+            }
+        });
+
+        // Graphique Doughnut (Flux)
+        new Chart(document.getElementById('flowChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['ENTRÉES', 'SORTIES'],
+                datasets: [{
+                    data: [{{ stats_flux['entree'] }}, {{ stats_flux['sortie'] }}],
+                    backgroundColor: ['rgba(46, 204, 113, 0.3)', 'rgba(239, 68, 68, 0.3)'],
+                    borderColor: ['#2ecc71', '#ef4444'],
+                    borderWidth: 2,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: 'Orbitron', size: 10 } } }
+                },
+                cutout: '70%'
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRANSACTION_GATEWAY - {{ session['nom_entreprise'] }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-green: #10b981;
+            --neon-amber: #f59e0b;
+            --deep-space: #050b18;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { 
+            background: radial-gradient(circle at center, #0f172a, var(--deep-space));
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-cyber {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+        }
+
+        /* Thèmes Dynamiques */
+        .theme-in { border-top: 5px solid var(--neon-green); }
+        .theme-out { border-top: 5px solid var(--neon-amber); }
+
+        .header-glow-in { background: linear-gradient(to bottom, rgba(16, 185, 129, 0.1), transparent); }
+        .header-glow-out { background: linear-gradient(to bottom, rgba(245, 158, 11, 0.1), transparent); }
+
+        .product-display {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .cyber-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        .form-control-cyber {
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid var(--glass-border) !important;
+            color: white !important;
+            font-family: 'Orbitron', sans-serif;
+            text-align: center;
+            font-size: 1.5rem;
+            padding: 1rem;
+        }
+
+        .form-control-cyber:focus {
+            border-color: inherit;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-submit-cyber {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 1px;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-in { 
+            background: var(--neon-green); 
+            color: var(--deep-space);
+            border: none;
+        }
+        .btn-out { 
+            background: var(--neon-amber); 
+            color: var(--deep-space);
+            border: none;
+        }
+
+        .btn-submit-cyber:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.2);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-5 col-md-8">
+            
+            <div class="card-cyber {% if session['user_role'] == 'Magasinier entree' %}theme-in{% else %}theme-out{% endif %}">
+                
+                <div class="p-4 p-md-5 {% if session['user_role'] == 'Magasinier entree' %}header-glow-in{% else %}header-glow-out{% endif %}">
+                    
+                    <div class="text-center mb-4">
+                        {% if session['user_role'] == 'Magasinier entree' %}
+                            <i class="bi bi-box-seam text-success fs-1"></i>
+                            <h2 class="h4 fw-bold mt-2" style="font-family: 'Orbitron';">INBOUND_LOG</h2>
+                        {% else %}
+                            <i class="bi bi-truck text-warning fs-1"></i>
+                            <h2 class="h4 fw-bold mt-2" style="font-family: 'Orbitron';">OUTBOUND_REQUEST</h2>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-display mb-4">
+                        <div class="cyber-label mb-1">Hardware_Resource</div>
+                        <h3 class="h5 fw-bold text-white mb-2">{{ product.name_products }}</h3>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-dark text-info border border-info">{{ product.marque_products }}</span>
+                            <span class="small {% if product.quantity_products < 5 %}text-danger{% else %}text-muted{% endif %}">
+                                <i class="bi bi-stack me-1"></i>Stock actuel: {{ product.quantity_products }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <form action="/commande_attente" method="POST">
+                        <input type="hidden" name="id_products" value="{{ product.id_products }}">
+                        
+                        <div class="mb-4 text-center">
+                            <label class="cyber-label mb-2">Quantité à Transférer</label>
+                            <input type="number" name="quantity" 
+                                   class="form-control form-control-cyber" 
+                                   placeholder="00"
+                                   min="1"
+                                   {% if session['user_role'] == 'Magasinier sortie' %} max="{{ product.quantity_products }}" {% endif %}
+                                   required>
+                            
+                            {% if session['user_role'] == 'Magasinier sortie' %}
+                            <div class="mt-2 small text-warning opacity-75">
+                                <i class="bi bi-shield-exclamation me-1"></i>Sécurité : Déstockage limité au disponible
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-3">
+                            <button type="submit" class="btn btn-submit-cyber {% if session['user_role'] == 'Magasinier entree' %}btn-in{% else %}btn-out{% endif %}">
+                                <i class="bi bi-send-check-fill me-2"></i> Transmettre_au_Core
+                            </button>
+                            <a href="/list_stock" class="btn btn-link text-muted text-decoration-none small text-center">
+                                <i class="bi bi-x-circle me-1"></i> Abort_Mission
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <div class="badge bg-transparent border border-secondary text-muted px-3 py-2">
+                    <i class="bi bi-person-badge me-2"></i>OPERATOR: {{ session['username'] }}
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

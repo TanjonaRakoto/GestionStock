@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CORE_SETTINGS - {{ nom_entreprise }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-blue: #00d2ff;
+            --neon-purple: #9d50bb;
+            --deep-space: #050b18;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { 
+            background: radial-gradient(circle at center, #0f172a, var(--deep-space));
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .setting-header {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(to right, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-cyber {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            transition: 0.3s;
+        }
+
+        .card-cyber:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.1);
+        }
+
+        .table-cyber { color: #e2e8f0; }
+        .table-cyber thead {
+            background: rgba(0, 210, 255, 0.05);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+        }
+
+        .badge-role {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            background: rgba(157, 80, 187, 0.1) !important;
+            color: var(--neon-purple) !important;
+            border: 1px solid var(--neon-purple);
+            padding: 0.4rem 0.8rem;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid var(--neon-blue);
+            color: white;
+        }
+
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 210, 255, 0.3);
+        }
+
+        .btn-cyber-primary {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .btn-cyber-primary:hover {
+            background: var(--neon-blue);
+            color: var(--deep-space);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .user-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="setting-header mb-0"><i class="bi bi-cpu-fill me-2"></i>System_Core_Config</h2>
+            <small class="text-info opacity-50">Gestion des privilèges et accès sécurisés</small>
+        </div>
+        <a href="/accueil" class="btn btn-outline-light btn-sm rounded-pill px-4" style="font-family: 'Orbitron'; font-size: 0.7rem;">
+            <i class="bi bi-arrow-left me-1"></i> EXIT_CONFIG
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card card-cyber h-100 shadow-sm">
+                <div class="card-header border-0 bg-transparent py-3">
+                    <h5 class="mb-0 fs-6 text-info fw-bold"><i class="bi bi-sliders me-2"></i>INTERFACE_MODS</h5>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-4">Ajustez le rendu visuel du terminal selon vos préférences d'éclairage.</p>
+                    <button id="darkModeToggle" class="btn btn-cyber-primary w-100 py-2">
+                        <i class="bi bi-moon-stars me-2"></i> SYNC_DARK_MODE
+                    </button>
+                    <div class="mt-4 p-3 border border-secondary rounded opacity-50 small">
+                        <i class="bi bi-info-circle me-2"></i> Version du noyau: v2.6.0-stable
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card card-cyber shadow-sm">
+                <div class="card-header border-0 bg-transparent d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0 fs-6 text-info fw-bold"><i class="bi bi-shield-lock me-2"></i>ACCESS_CONTROL_LIST</h5>
+                    <button class="btn btn-cyber-primary btn-sm px-3" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                        <i class="bi bi-plus-lg me-1"></i> GRANT_ACCESS
+                    </button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-cyber table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">OPERATOR_IDENTITY</th>
+                                <th>PERMISSION_LEVEL</th>
+                                <th class="text-end pe-4">STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr class="align-middle">
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center">
+                                        <div class="user-icon"><i class="bi bi-person-fill text-white small"></i></div>
+                                        <span class="fw-bold">{{ user.username }}</span>
+                                    </div>
+                                </td>
+                                <td><span class="badge badge-role">{{ user.role }}</span></td>
+                                <td class="text-end pe-4">
+                                    <span class="text-success small"><i class="bi bi-record-fill me-1"></i>ACTIVE</span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addUserModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title setting-header fs-6">Initialize_New_User</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="/ajout_user" method="POST">
+          <div class="modal-body">
+            <div class="mb-3">
+                <label class="form-label small text-info">LOGIN_ID</label>
+                <input type="text" name="username" class="form-control" placeholder="..." required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small text-info">ENCRYPTION_KEY</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small text-info">AUTH_PROTOCOL</label>
+                <select name="role" class="form-select">
+                    <option value="Magasinier entree">Magasinier entree</option>
+                    <option value="Magasinier sortie">Magasinier sortie</option>
+                    <option value="Administrateur">Administrateur</option>
+                </select>
+            </div>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="submit" class="btn btn-cyber-primary w-100">COMMIT_TO_DATABASE</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INBOUND_LOGS - {{ session['nom_entreprise'] }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-blue: #00d2ff;
+            --neon-gold: #f59e0b;
+            --neon-green: #10b981;
+            --deep-space: #050b18;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { 
+            background: radial-gradient(circle at top right, #0a192f, var(--deep-space));
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* En-tête type HUD */
+        .header-card {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--neon-blue);
+            box-shadow: 0 4px 30px rgba(0, 210, 255, 0.15);
+        }
+
+        .header-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+
+        .table-container {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            margin-top: 2rem;
+        }
+
+        .thead-custom {
+            background: rgba(0, 210, 255, 0.05);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            color: var(--neon-blue);
+        }
+
+        .table { color: #cbd5e1; }
+        .table td { padding: 1.2rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* Statuts Cyber */
+        .badge-status {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--neon-gold);
+            border: 1px solid var(--neon-gold);
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+            animation: pulse-gold 2s infinite;
+        }
+
+        .badge-approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+        }
+
+        .btn-validate {
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            padding: 0.6rem 1.2rem;
+            transition: 0.3s;
+        }
+
+        .btn-validate:hover {
+            background: var(--neon-blue);
+            color: var(--deep-space);
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+
+        .user-tag {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--neon-blue);
+            border: 1px solid var(--glass-border);
+        }
+
+        @keyframes pulse-gold {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-card">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="h4 mb-0 header-title">
+                    <i class="bi bi-terminal-split me-2"></i>INBOUND_FLOW_MONITOR
+                </h2>
+                <small class="text-info opacity-50">Protocole de traçabilité des stocks v2.6</small>
+            </div>
+            <div class="d-flex gap-3">
+                <a href="/accueil" class="btn btn-outline-light btn-sm rounded-pill px-3" style="font-family: 'Orbitron'; font-size: 0.7rem;">
+                    <i class="bi bi-cpu me-1"></i> DASHBOARD
+                </a>
+                {% if session['user_role'] == 'Administrateur' %}
+                <a href="/ajout_produit" class="btn btn-info btn-sm rounded-pill px-3 text-white shadow-sm" style="font-family: 'Orbitron'; font-size: 0.7rem; background: var(--neon-blue); border: none;">
+                    <i class="bi bi-plus-square me-1"></i> NEW_ENTRY
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4">
+        
+        <div class="table-container">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="thead-custom">
+                        <tr>
+                            <th class="ps-4">HARDWARE_NODE</th>
+                            <th class="text-center">QUANTITY</th>
+                            <th class="text-center">STATUS_CODE</th>
+                            <th>TIMESTAMP</th>
+                            <th>SOURCE_OPERATOR</th>
+                            <th>VALIDATOR_ID</th>
+                            {% if session['user_role'] == 'Administrateur' %}
+                            <th class="text-center">ACCESS_CONTROL</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-white">{{ p.name_products }}</div>
+                                <div class="text-info small opacity-75">SN: {{ p.serie_products or 'UNDEFINED' }}</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="fw-bold fs-5" style="color: var(--neon-blue)">{{ p.quantity }}</span>
+                            </td>
+                            <td class="text-center">
+                                {% if p.status_mouvements == 'en attente' %}
+                                    <span class="badge-status badge-pending">
+                                        <i class="bi bi-shield-slash me-1"></i> PENDING
+                                    </span>
+                                {% else %}
+                                    <span class="badge-status badge-approved">
+                                        <i class="bi bi-shield-check me-1"></i> VERIFIED
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="small opacity-75">
+                                <i class="bi bi-clock me-1 text-info"></i> {{ p.date_mouvements }}
+                            </td>
+                            <td>
+                                <span class="user-tag">{{ p.username_source }}</span>
+                            </td>
+                            <td>
+                                {% if p.username_validate %}
+                                    <span class="text-success small fw-bold"><i class="bi bi-key-fill me-1"></i>{{ p.username_validate }}</span>
+                                {% else %}
+                                    <span class="text-muted fst-italic small">awaiting_auth...</span>
+                                {% endif %}
+                            </td>
+                            
+                            {% if session['user_role'] == 'Administrateur' %}
+                            <td class="text-center">
+                                {% if p.status_mouvements == 'en attente' %}
+                                    <a class="btn btn-validate btn-sm" href="/valider/{{ p.id_mouvements }}">
+                                        AUTH_VALIDATION
+                                    </a>
+                                {% else %}
+                                    <i class="bi bi-lock-fill text-muted" title="Transaction Locked"></i>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="mt-4 mb-5 text-info opacity-50 small">
+            <i class="bi bi-info-square me-2"></i> 
+            ALERT: La validation d'une entrée déclenche une mise à jour atomique du noyau de stock (STOCK_CORE).
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

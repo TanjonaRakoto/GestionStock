@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OUTBOUND_TRACKER - {{ session['nom_entreprise'] }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-red: #ff0055;
+            --neon-blue: #00d2ff;
+            --deep-space: #050b18;
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body { 
+            background: radial-gradient(circle at top left, #1a0b0b, var(--deep-space));
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .header-section {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--neon-red);
+            box-shadow: 0 4px 30px rgba(255, 0, 85, 0.1);
+        }
+
+        .header-title {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 2px;
+            background: linear-gradient(to right, var(--neon-red), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-container {
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+        }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+        }
+
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--neon-red);
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.2);
+            color: white;
+        }
+
+        .table-container {
+            border-radius: 16px;
+            overflow: hidden;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .thead-custom {
+            background: rgba(255, 0, 85, 0.05);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+            color: var(--neon-red);
+        }
+
+        .table { color: #cbd5e1; margin-bottom: 0; }
+        .table td { padding: 1.25rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        /* Statuts Cyber */
+        .status-pill {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .status-waiting {
+            background: rgba(255, 193, 7, 0.1);
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+
+        .status-validated {
+            background: rgba(0, 210, 255, 0.1);
+            color: var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+        }
+
+        .btn-validate-action {
+            background: transparent;
+            border: 1px solid var(--neon-red);
+            color: var(--neon-red);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            transition: 0.3s;
+        }
+
+        .btn-validate-action:hover {
+            background: var(--neon-red);
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+        }
+
+        .user-tag {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: var(--neon-red);
+            border: 1px solid rgba(255, 0, 85, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="h4 mb-0 header-title">
+                    <i class="bi bi-box-arrow-up-right me-2"></i>OUTBOUND_LOGISTICS_CORE
+                </h2>
+                <small class="text-danger opacity-75">Moniteur d'extraction et de maintenance</small>
+            </div>
+            <a href="/accueil" class="btn btn-outline-light btn-sm rounded-pill px-4" style="font-family: 'Orbitron'; font-size: 0.7rem;">
+                <i class="bi bi-cpu me-1"></i> DASHBOARD_RETURN
+            </a>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4">
+        
+        <div class="card search-container my-4">
+            <div class="card-body p-3">
+                <form action="/recherche_sortie" method="post" class="row g-2">
+                    <div class="col-md-10">
+                        <div class="input-group">
+                            <span class="input-group-text bg-transparent border-0 text-danger"><i class="bi bi-funnel"></i></span>
+                            <input type="text" name="search" class="form-control" placeholder="Identifier matériel, technicien ou horodatage...">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-danger w-100 fw-bold shadow-sm" style="background: var(--neon-red); border:none;">SCAN_DATABASE</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="thead-custom">
+                        <tr>
+                            <th class="ps-4">HARDWARE_ID</th>
+                            <th class="text-center">QUANTITY_OUT</th>
+                            <th class="text-center">AUTH_STATUS</th>
+                            <th>REQUEST_TIME</th>
+                            <th>FIELD_OPERATOR</th>
+                            <th>VALIDATOR_SIGNAL</th>
+                            {% if session['user_role'] == 'Administrateur' %}
+                            <th class="text-center">ENFORCEMENT</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-white">{{ p.name_products }}</div>
+                                <div class="text-danger small opacity-75">{{ p.marque_products }}</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="fw-bold fs-5 text-danger">{{ p.quantity }}</span>
+                            </td>
+                            <td class="text-center">
+                                {% if p.status_mouvements == 'en attente' %}
+                                    <span class="status-pill status-waiting">
+                                        <i class="bi bi-activity me-1"></i> IN_QUEUE
+                                    </span>
+                                {% else %}
+                                    <span class="status-pill status-validated">
+                                        <i class="bi bi-shield-check me-1"></i> EXFILTRATED
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="small opacity-75">
+                                <i class="bi bi-clock-history me-1 text-danger"></i> {{ p.date_mouvements }}
+                            </td>
+                            <td>
+                                <span class="user-tag">{{ p.username_source }}</span>
+                            </td>
+                            <td>
+                                {% if p.username_validate %}
+                                    <span class="text-info small fw-bold"><i class="bi bi-fingerprint me-1"></i>{{ p.username_validate }}</span>
+                                {% else %}
+                                    <span class="text-muted fst-italic small">awaiting_clearance</span>
+                                {% endif %}
+                            </td>
+                            
+                            {% if session['user_role'] == 'Administrateur' %}
+                            <td class="text-center">
+                                {% if p.status_mouvements == 'en attente' %}
+                                    <a class="btn btn-validate-action btn-sm px-3" href="/valider/{{ p.id_mouvements }}">
+                                        APPROVE_EXIT
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small"><i class="bi bi-archive"></i> ARCHIVED</span>
+                                {% endif %}
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center align-items-center mt-5 mb-5 opacity-50">
+            <p class="small text-muted">
+                &copy; 2026 LOGISTICS_OS // PROTOCOLE DE SECURITE : {{ session['nom_entreprise'] }}
+            </p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
